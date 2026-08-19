@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CASE FILE // Executive Function &amp; Stroop Lab</title>
+<meta name="description" content="A short cognitive self-assessment: sleep, diet, and discipline questions, then a real timed Stroop reaction test that scores your inhibitory control and interference cost.">
+<meta property="og:title" content="Executive Function & Stroop Lab">
+<meta property="og:description" content="Test your focus with a real timed Stroop reaction game, plus a short survey on sleep, diet and discipline. Get a full breakdown of your results.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2F5F4; --panel:#FFFFFF; --ink:#141B1A; --ink-soft:#5B6664; --line:#D8E0DD;
+    --teal:#0F6E6A; --teal-deep:#0A4F4C; --teal-wash:#E3EEEC; --amber:#C98A1F; --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;
+    background-image:linear-gradient(var(--line) 1px, transparent 1px);background-size:100% 30px;background-position:0 70px;overflow-x:hidden;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:0 20px 60px;position:relative;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+
+  .casebar{background:var(--ink);color:#EAF2F0;padding:8px 20px;display:flex;justify-content:space-between;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;position:sticky;top:0;z-index:40;}
+  .casebar b{color:#7FD6CC;}
+
+  header.hero{padding:36px 20px 16px;max-width:780px;margin:0 auto;position:relative;overflow:hidden;}
+  .blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.32;z-index:0;pointer-events:none;}
+  .blob-a{width:260px;height:260px;background:radial-gradient(circle,#7FD6CC,transparent 70%);top:-90px;right:-60px;animation:float1 13s ease-in-out infinite;}
+  .blob-b{width:200px;height:200px;background:radial-gradient(circle,#E3AF56,transparent 70%);bottom:-60px;left:-40px;animation:float2 16s ease-in-out infinite;}
+  @keyframes float1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-22px,26px) scale(1.08);}}
+  @keyframes float2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(20px,-18px) scale(1.06);}}
+  header.hero > *{position:relative;z-index:1;}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-deep);background:var(--teal-wash);border:1px solid #BFE0DB;padding:5px 10px;border-radius:100px;margin-bottom:14px;}
+  h1.title{font-size:42px;line-height:1.0;margin:0 0 10px;font-weight:800;letter-spacing:-0.02em;}
+  h1.title em{font-style:normal;color:var(--teal);}
+  .lede{font-size:15.5px;line-height:1.5;color:var(--ink-soft);max-width:58ch;margin:0 0 16px;}
+
+  .hero-img-wrap{position:relative;border-radius:14px;overflow:hidden;margin:14px 0 16px;box-shadow:0 8px 26px rgba(20,27,26,.14);}
+  .hero-img{width:100%;height:180px;object-fit:cover;display:block;filter:saturate(1.1) contrast(1.04);}
+  .hero-img-overlay{position:absolute;inset:0;background:linear-gradient(180deg, rgba(15,110,106,0) 35%, rgba(10,20,19,.8) 100%);display:flex;align-items:flex-end;padding:12px 16px;}
+  .hero-img-overlay span{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#EAF2F0;letter-spacing:.03em;font-weight:600;}
+  .sec-banner-wrap{position:relative;border-radius:10px;overflow:hidden;margin:0 0 16px;}
+  .sec-banner{width:100%;height:105px;object-fit:cover;display:block;filter:saturate(1.08);}
+  .img-credit{position:absolute;bottom:5px;right:9px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.6);}
+
+  .eeg{width:100%;height:44px;display:block;margin:6px 0 14px;}
+  .eeg path{fill:none;stroke:var(--teal);stroke-width:1.6;stroke-dasharray:6 5;animation:dash 3.2s linear infinite;}
+  @keyframes dash{to{stroke-dashoffset:-220;}}
+
+  .name-field{max-width:340px;margin-bottom:14px;}
+  .name-field label{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase;}
+  .name-field input{width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:15px;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;background:#FBFCFC;color:var(--ink);}
+
+  .btn{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:none;cursor:pointer;padding:13px 20px;border-radius:8px;display:inline-flex;align-items:center;gap:9px;transition:transform .12s ease, box-shadow .12s ease, background .12s ease;text-decoration:none;}
+  .btn:active{transform:translateY(1px) scale(.98);}
+  .btn-primary{background:var(--ink);color:#EAF2F0;}
+  .btn-primary:hover{background:var(--teal-deep);box-shadow:0 4px 14px rgba(15,110,106,.3);}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--ink);}
+  .btn:disabled{opacity:.35;cursor:not-allowed;}
+  .btn:focus-visible, select:focus-visible, .pill:focus-visible, input:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+
+  .rail{display:flex;gap:5px;max-width:780px;margin:0 auto;padding:0 20px;}
+  .rail .seg{flex:1;height:4px;background:var(--line);border-radius:3px;overflow:hidden;}
+  .rail .seg i{display:block;height:100%;width:0%;background:var(--teal);transition:width .4s ease;}
+  .rail-labels{display:flex;max-width:780px;margin:6px auto 20px;padding:0 20px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--ink-soft);}
+  .rail-labels span{flex:1;text-transform:uppercase;}
+  .rail-labels span.on{color:var(--teal-deep);font-weight:700;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;box-shadow:0 1px 0 rgba(20,27,26,.02);animation:cardIn .3s ease;}
+  @keyframes cardIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px;}
+  .sec-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--teal);letter-spacing:.1em;font-weight:600;}
+  .sec-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin:2px 0 0;}
+  .card.accent-baseline{border-top:4px solid var(--teal);}
+  .card.accent-fuel{border-top:4px solid var(--amber);}
+  .card.accent-control{border-top:4px solid #8E63CE;}
+  .card.accent-stroop{border-top:4px solid #C1435A;}
+
+  .q{margin-bottom:16px;}
+  .q:last-child{margin-bottom:0;}
+  .q-idx{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);letter-spacing:.06em;}
+  .q-label{font-size:14.5px;font-weight:600;margin:3px 0 8px;line-height:1.35;}
+
+  select, .num-input{width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#FBFCFC;color:var(--ink);appearance:none;}
+  select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235B6664' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 11px center;padding-right:32px;}
+  .num-row{display:flex;align-items:center;gap:9px;max-width:220px;}
+  .num-row .suffix{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);white-space:nowrap;}
+
+  .pillgroup{display:flex;flex-wrap:wrap;gap:6px;}
+  .pill{border:1.5px solid var(--line);background:#FBFCFC;color:var(--ink);padding:7px 12px;border-radius:100px;font-size:13px;cursor:pointer;transition:all .12s ease;}
+  .pill:hover{border-color:var(--teal);}
+  .pill.sel{background:var(--ink);border-color:var(--ink);color:#EAF2F0;}
+
+  .scale{display:flex;align-items:center;gap:7px;}
+  .scale .num{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:#FBFCFC;font-family:'IBM Plex Mono',monospace;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s ease;}
+  .scale .num:hover{border-color:var(--teal);}
+  .scale .num.sel{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700;}
+  .scale-caps{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;}
+
+  .fact-card{background:var(--teal-wash);border:1px solid #BFE0DB;border-radius:10px;padding:11px 13px;margin:2px 0 16px;font-size:13px;line-height:1.5;color:var(--ink);}
+  .fact-card .fact-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-deep);margin-bottom:4px;display:flex;align-items:center;gap:5px;font-weight:700;}
+
+  .controls{display:flex;justify-content:space-between;align-items:center;margin-top:16px;max-width:780px;}
+  .hint{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);}
+
+  .practice-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--amber);background:#FBF1DF;border:1px solid #EBD6A6;padding:3px 9px;border-radius:100px;margin-bottom:10px;text-transform:uppercase;font-weight:700;}
+  .stroop-stage{background:var(--ink);border-radius:12px;padding:28px 18px;text-align:center;position:relative;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:box-shadow .18s ease;}
+  .stroop-stage.flash-good{box-shadow:0 0 0 5px rgba(92,181,133,.55) inset;}
+  .stroop-stage.flash-bad{box-shadow:0 0 0 5px rgba(193,67,90,.55) inset;}
+  .shake{animation:shakeX .35s ease;}
+  @keyframes shakeX{10%,90%{transform:translateX(-2px);}20%,80%{transform:translateX(4px);}30%,50%,70%{transform:translateX(-8px);}40%,60%{transform:translateX(8px);}}
+  .confetti-piece{position:fixed;top:-10px;width:8px;height:14px;z-index:60;pointer-events:none;animation:confettiFall linear forwards;}
+  @keyframes confettiFall{to{transform:translateY(105vh) rotate(540deg);opacity:.9;}}
+  .stroop-meta{position:absolute;top:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#7FD6CC;letter-spacing:.08em;}
+  .sound-btn{background:none;border:1px solid #33403E;color:#7FD6CC;border-radius:6px;font-size:11px;padding:2px 7px;cursor:pointer;}
+  .dotrow{display:flex;gap:5px;justify-content:center;margin:26px 0 12px;flex-wrap:wrap;max-width:460px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:#33403E;transition:all .15s ease;}
+  .dot.current{background:#7FD6CC;box-shadow:0 0 0 3px rgba(127,214,204,.25);}
+  .dot.correct{background:#5CB585;}
+  .dot.wrong{background:#E4536B;}
+  .statchip-row{display:flex;gap:8px;justify-content:center;margin-bottom:4px;}
+  .statchip{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9FB4B1;background:#1B2422;border:1px solid #33403E;padding:4px 9px;border-radius:100px;}
+  .statchip b{color:#7FD6CC;margin-left:4px;}
+  .stroop-word{font-family:'Space Grotesk',sans-serif;font-size:58px;font-weight:800;letter-spacing:.02em;margin:10px 0 26px;min-height:70px;display:flex;align-items:center;transition:font-size .15s ease;}
+  .stroop-choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:48px;}
+  .stroop-btn{font-family:'IBM Plex Mono',monospace;font-size:13.5px;font-weight:600;letter-spacing:.05em;padding:12px 20px;border-radius:8px;border:1px solid #33403E;background:#1B2422;color:#EAF2F0;cursor:pointer;min-width:104px;transition:transform .08s ease,border-color .12s ease;}
+  .stroop-btn:hover{border-color:#7FD6CC;}
+  .stroop-btn:active{transform:scale(.96);}
+  .stroop-intro p{font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0 0 8px;}
+  .stroop-intro ul{padding-left:18px;font-size:13.5px;line-height:1.6;color:var(--ink);margin:0;}
+
+  .tierblock{display:flex;align-items:center;gap:14px;background:var(--teal-wash);border:1px solid #BFE0DB;border-radius:12px;padding:13px 16px;margin-bottom:16px;}
+  .tier-icon{font-size:32px;line-height:1;}
+  .tier-name{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:800;color:var(--teal-deep);}
+  .tier-eci{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);margin-top:1px;}
+
+  .readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0;}
+  @media(min-width:520px){.readouts{grid-template-columns:repeat(4,1fr);}}
+  .readout{background:#FBFCFC;border:1px solid var(--line);border-radius:10px;padding:12px 12px;}
+  .readout .val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--teal-deep);}
+  .readout .lbl{font-size:10.5px;color:var(--ink-soft);letter-spacing:.03em;margin-top:2px;text-transform:uppercase;}
+
+  .bar-compare{margin:12px 0;}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+  .bar-row .name{width:104px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);}
+  .bar-track{flex:1;height:12px;background:var(--line);border-radius:7px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--teal);border-radius:7px;transition:width .5s ease;}
+  .bar-row .msval{width:56px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+
+  .banner{border-radius:10px;padding:13px 15px;font-size:13.5px;line-height:1.5;margin-top:4px;border:1px solid var(--line);background:#FBFCFC;}
+  .subhead{font-family:'Space Grotesk',sans-serif;font-size:14.5px;font-weight:700;margin:18px 0 8px;color:var(--teal-deep);}
+
+  .chartwrap{background:#FBFCFC;border:1px solid var(--line);border-radius:10px;padding:12px;}
+  .chart-legend{display:flex;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft);margin-top:6px;}
+  .chart-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .chart-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+  .upload-box{border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;background:#FBFCFC;}
+  .upload-box input[type=file]{font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .upload-preview{margin-top:12px;max-width:260px;border-radius:8px;border:1px solid var(--line);}
+
+  .rep-block{margin-bottom:16px;}
+  .rep-block h3{font-family:'Space Grotesk',sans-serif;font-size:14.5px;margin:0 0 7px;color:var(--teal-deep);}
+  .rep-line{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dotted var(--line);font-size:13px;}
+  .rep-line .k{color:var(--ink-soft);}
+  .rep-line .v{font-weight:600;text-align:right;}
+  .save-note{font-size:11.5px;color:var(--ink-soft);margin-top:8px;line-height:1.5;}
+
+  footer.foot{max-width:780px;margin:28px auto 0;padding:0 20px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);text-align:center;}
+
+  @media(max-width:520px){h1.title{font-size:30px;} .card{padding:18px 16px;} .stroop-word{font-size:40px;}}
+  @media print{.casebar,.rail,.rail-labels,.controls,header.hero .btn{display:none!important;} body{background:#fff;}}
+  @media (prefers-reduced-motion: reduce){.eeg path{animation:none;} .blob{animation:none;}}
+</style>
+</head>
+<body>
+
+<div class="casebar">
+  <div><span>CASE FILE <b id="caseId">—</b></span> · <span id="caseDate">—</span></div>
+</div>
+
+<header class="hero">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+  <div class="eyebrow">Cognitive Performance Lab</div>
+  <h1 class="title">Executive Function<br><em>&amp; Stroop Lab.</em></h1>
+  <p class="lede">A short baseline on sleep, diet and discipline, then a live reaction-time Stroop trial with a practice round and a full interference analysis.</p>
+  <div class="hero-img-wrap">
+    <img class="hero-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Brain-anatomy.jpg" alt="Human brain anatomy, lateral view">
+    <div class="hero-img-overlay"><span>THE PREFRONTAL CORTEX — planning &amp; impulse-control HQ</span></div>
+    <span class="img-credit">NIH / Wikimedia Commons</span>
+  </div>
+  <svg class="eeg" viewBox="0 0 700 44" preserveAspectRatio="none">
+    <path d="M0,22 L60,22 L75,6 L92,38 L108,14 L125,22 L200,22 L215,10 L232,34 L248,22 L340,22 L355,4 L372,40 L388,22 L700,22" />
+  </svg>
+  <div id="introControls"></div>
+</header>
+
+<div class="rail" id="rail"></div>
+<div class="rail-labels" id="railLabels"></div>
+
+<div class="wrap">
+  <div class="card" id="stepContainer"></div>
+  <div class="controls" id="controls"></div>
+</div>
+
+<footer class="foot">Runs in your browser. Not a medical or diagnostic instrument.</footer>
+
+<script type="module">
+/* ============ FIREBASE (public write, private read) ============ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* PASTE YOUR FIREBASE CONFIG HERE — Firebase Console > Project settings > General > Your apps > Web app */
+const firebaseConfig = {
+  apiKey: "AIzaSyDY4BagEfxIuzgvCbThWfjjLIziDmuvJCo",
+  authDomain: "prefrontal-cortex-62423.firebaseapp.com",
+  projectId: "prefrontal-cortex-62423",
+  storageBucket: "prefrontal-cortex-62423.firebasestorage.app",
+  messagingSenderId: "178379557184",
+  appId: "1:178379557184:web:7c01d9f1f30651116d12a5"
+};
+const FIREBASE_READY = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+let db = null;
+if (FIREBASE_READY) {
+  try { const app = initializeApp(firebaseConfig); db = getFirestore(app); } catch(e) { db = null; }
+}
+
+/* ============ CONFIG ============ */
+const SECTIONS = [
+  {
+    key:'baseline', label:'BASELINE', title:'Prefrontal-Cortex Profile', icon:'🧠',
+    image:'Night_sky.jpg', imageAlt:'Night sky', imageCredit:'Wikimedia Commons',
+    facts:[
+      {afterId:'diet', text:"Diet quality doesn't just affect your body — glucose regulation and micronutrient intake are directly linked to how well the prefrontal cortex sustains attention over a task like the Stroop trial in Section 4."},
+      {afterId:'sleep', text:"Even one night of short sleep measurably slows reaction time and raises error rates on inhibition tasks. Sleep is when the brain clears the metabolic waste that builds up during the day."},
+    ],
+    questions:[
+      {id:'job', type:'select', label:"What's your current role?", options:['Student','Teacher','Other']},
+      {id:'age', type:'number', label:'How old are you?', min:5, max:100, suffix:'years'},
+      {id:'weight', type:'number', label:'How much do you weigh?', min:15, max:250, suffix:'kg'},
+      {id:'diet', type:'scale', label:'How would you describe your overall diet?', minLabel:'Very unhealthy', maxLabel:'Very healthy'},
+      {id:'sleep', type:'number', label:'How many hours do you usually sleep per night?', min:0, max:14, step:0.5, suffix:'hrs'},
+      {id:'exercise', type:'select', label:'How often do you exercise for at least 30 minutes?', options:['Never','Rarely (1x/week or less)','2–3x per week','4–5x per week','Daily']},
+      {id:'stress', type:'scale', label:'How would you rate your usual stress level?', minLabel:"I'm a chill guy", maxLabel:'Extremely high cortisol'},
+      {id:'screen', type:'select', label:'How much recreational screen time do you usually have each day?', options:['Under 1 hour','1–3 hours','3–5 hours','5–8 hours','8+ hours']},
+    ]
+  },
+  {
+    key:'fuel', label:'FUEL', title:'Diet & Omega-3 Intake', icon:'🐟',
+    image:'Grilled_plated_salmon_fillet.jpg', imageAlt:'Grilled salmon fillet, a rich source of omega-3', imageCredit:'Wikimedia Commons (CC0)',
+    facts:[
+      {afterId:'fish', text:"Oily fish — salmon, mackerel, sardines — are the richest natural source of EPA and DHA, two omega-3 fatty acids that are literally built into neuron cell membranes, especially in brain regions tied to attention and mood."},
+      {afterId:'processed', text:"Diets heavy in ultra-processed food have been associated in several studies with weaker attentional control — though sleep, stress and genetics all play a role too, so it's one piece of a bigger picture, not the whole story."},
+    ],
+    questions:[
+      {id:'fish', type:'select', label:'How often do you eat fish?', options:['Never','Rarely','Once a week','2–3x per week','Almost daily']},
+      {id:'water', type:'select', label:'How much water do you usually drink per day?', options:['Less than 1L','1–1.5L','1.5–2.5L','2.5–3.5L','3.5L+']},
+      {id:'fishtype', type:'checkbox', label:'What types of fish do you usually eat?', options:['Salmon','Tuna','Sardines / Mackerel','Shrimp / Shellfish','Other white fish',"I don't eat fish"]},
+      {id:'omega3', type:'radio', label:'Do you currently take an omega-3 supplement?', options:['Yes','No']},
+      {id:'omega3type', type:'select', label:'If yes — what type do you use?', options:['Fish oil','Algae oil','Krill oil','Cod liver oil','Other'], conditional:{q:'omega3', eq:'Yes'}},
+      {id:'processed', type:'select', label:'How often do you eat highly processed or fast foods?', options:['Rarely / never','Once a week','2–3x per week','4–6x per week','Daily']},
+      {id:'greens', type:'select', label:'How often do you eat leafy green vegetables?', options:['Rarely / never','Once a week','2–3x per week','4–6x per week','Daily']},
+    ]
+  },
+  {
+    key:'control', label:'CONTROL', title:'Self-Discipline & Executive Function', icon:'🎯',
+    image:'Starting_block.JPG', imageAlt:'Athletic starting blocks', imageCredit:'Wikimedia Commons (CC BY-SA)',
+    facts:[
+      {afterId:'d9', text:"The prefrontal cortex — the region most responsible for planning, impulse control and focus — is one of the last parts of the brain to fully mature, often not finishing until the mid-20s. Discipline genuinely can feel like a moving target as a teenager; that's neuroscience, not an excuse."},
+    ],
+    questions:[
+      {id:'d1', type:'scale', label:'I can stay focused when studying.', minLabel:'Strongly disagree', maxLabel:'Strongly agree'},
+      {id:'d2', type:'scale', label:'I can resist distractions when I have an important task.', minLabel:'Strongly disagree', maxLabel:'Strongly agree'},
+      {id:'d3', type:'scale', label:'I usually finish tasks that I start.', minLabel:'Strongly disagree', maxLabel:'Strongly agree'},
+      {id:'d4', type:'scale', label:'I can resist doing something enjoyable when I know I should be doing something important.', minLabel:'Strongly disagree', maxLabel:'Strongly agree'},
+      {id:'d5', type:'scale', label:'I can follow a planned daily routine.', minLabel:'Strongly disagree', maxLabel:'Strongly agree'},
+      {id:'d6', type:'scale', label:'I often procrastinate even when I know I should start a task.', minLabel:'Strongly disagree', maxLabel:'Strongly agree'},
+      {id:'d7', type:'scale', label:'I find it difficult to control my impulses.', minLabel:'Strongly disagree', maxLabel:'Strongly agree'},
+      {id:'d8', type:'scale', label:'I can make decisions based on my long-term goals rather than short-term rewards.', minLabel:'Strongly disagree', maxLabel:'Strongly agree'},
+      {id:'d9', type:'scale', label:'I consider myself disciplined.', minLabel:'Strongly disagree', maxLabel:"I'm Ronaldo-level"},
+    ]
+  },
+  { key:'stroop', label:'STROOP', title:'Reaction & Interference Test', icon:'🌀', custom:true },
+];
+const STEP_LABELS = ['INTRO', ...SECTIONS.map(s=>s.label), 'REPORT'];
+const STROOP_COLORS = [
+  {name:'RED', hex:'#E4536B'}, {name:'BLUE', hex:'#5B9BD9'}, {name:'GOLD', hex:'#E3AF56'}, {name:'GREEN', hex:'#5CB585'},
+];
+const TIERS = [
+  {min:85, name:'Elite Control', icon:'🧠', note:'top-tier inhibitory control'},
+  {min:70, name:'Strong Control', icon:'🎯', note:'solid, reliable control'},
+  {min:50, name:'Developing Control', icon:'⚙️', note:'workable, room to sharpen'},
+  {min:0,  name:'High Distraction Load', icon:'🌊', note:'attention was pulled around a lot today'},
+];
+const OPTION_ICONS = {
+  'Student':'🎓','Teacher':'🍎','Other':'✳️',
+  'Never':'🚫','Rarely':'🌀','Rarely (1x/week or less)':'🌀','Once a week':'📅','2–3x per week':'🔁',
+  '4–5x per week':'💪','Daily':'🔥','Almost daily':'🔥','4–6x per week':'🍔',
+  'Under 1 hour':'⏱️','1–3 hours':'📱','3–5 hours':'📱','5–8 hours':'📱','8+ hours':'📱',
+  'Less than 1L':'💧','1–1.5L':'💧','1.5–2.5L':'💧','2.5–3.5L':'💧','3.5L+':'💧',
+  'Salmon':'🐟','Tuna':'🐟','Sardines / Mackerel':'🐟','Shrimp / Shellfish':'🦐','Other white fish':'🐟',"I don't eat fish":'🚫',
+  'Yes':'✅','No':'❌','Fish oil':'🧴','Algae oil':'🌿','Krill oil':'🧴','Cod liver oil':'🧴','Rarely / never':'🥗',
+};
+function iconFor(label){ return OPTION_ICONS[label] ? OPTION_ICONS[label]+' ' : ''; }
+function factCardHTML(text){ return '<div class="fact-card"><div class="fact-label">💡 Did you know</div>'+text+'</div>'; }
+
+/* ============ STATE ============ */
+const state = {
+  step: 0, name: '', answers: {}, soundOn: true,
+  stroop: { trials:[], practiceTrials:[], idx:0, practiceIdx:0, responses:[], startTime:0, results:null, phase:'intro', streak:0, bestRT:null },
+  screenshotDataUrl: null,
+  savedDocId: null,
+};
+
+/* ============ INIT ============ */
+document.getElementById('caseId').textContent = 'PFC-' + Math.random().toString(36).slice(2,8).toUpperCase();
+document.getElementById('caseDate').textContent = new Date().toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+
+function buildRail(){
+  const rail = document.getElementById('rail');
+  const labels = document.getElementById('railLabels');
+  rail.innerHTML=''; labels.innerHTML='';
+  STEP_LABELS.slice(1).forEach(lab=>{
+    const seg=document.createElement('div'); seg.className='seg';
+    const fill=document.createElement('i'); seg.appendChild(fill);
+    rail.appendChild(seg);
+    const s=document.createElement('span'); s.textContent=lab; labels.appendChild(s);
+  });
+}
+buildRail();
+function updateRail(){
+  const segs=[...document.querySelectorAll('.rail .seg i')];
+  const labs=[...document.querySelectorAll('.rail-labels span')];
+  segs.forEach((fill,i)=>{
+    const stepIndex=i+1;
+    fill.style.width = state.step > stepIndex ? '100%' : state.step===stepIndex ? '55%' : '0%';
+  });
+  labs.forEach((s,i)=> s.classList.toggle('on', i+1===state.step));
+}
+
+/* ============ QUESTION RENDER HELPERS ============ */
+function qWrap(idx,total,inner){
+  return '<div class="q"><div class="q-idx">Q'+String(idx).padStart(2,'0')+' / '+String(total).padStart(2,'0')+'</div>'+inner+'</div>';
+}
+function renderQuestion(q, idx, total){
+  if(q.conditional){
+    const dep = state.answers[q.conditional.q];
+    if(dep !== q.conditional.eq) return '';
+  }
+  let control='';
+  if(q.type==='select'){
+    control = '<select data-q="'+q.id+'"><option value="" disabled '+(!state.answers[q.id]?'selected':'')+'>Select one…</option>'
+      + q.options.map(o=>'<option value="'+o+'" '+(state.answers[q.id]===o?'selected':'')+'>'+iconFor(o)+o+'</option>').join('') + '</select>';
+  } else if(q.type==='number'){
+    const v = state.answers[q.id] ?? '';
+    control = '<div class="num-row"><input class="num-input" type="number" data-q="'+q.id+'" min="'+q.min+'" max="'+q.max+'" step="'+(q.step||1)+'" value="'+v+'" placeholder="—">'
+      + (q.suffix?'<span class="suffix">'+q.suffix+'</span>':'') + '</div>';
+  } else if(q.type==='radio'){
+    control = '<div class="pillgroup" data-q="'+q.id+'" data-kind="radio">'
+      + q.options.map(o=>'<button type="button" class="pill '+(state.answers[q.id]===o?'sel':'')+'" data-val="'+o+'">'+iconFor(o)+o+'</button>').join('') + '</div>';
+  } else if(q.type==='checkbox'){
+    const arr = state.answers[q.id] || [];
+    control = '<div class="pillgroup" data-q="'+q.id+'" data-kind="checkbox">'
+      + q.options.map(o=>'<button type="button" class="pill '+(arr.includes(o)?'sel':'')+'" data-val="'+o+'">'+iconFor(o)+o+'</button>').join('') + '</div>';
+  } else if(q.type==='scale'){
+    const v = state.answers[q.id];
+    control = '<div class="scale" data-q="'+q.id+'" data-kind="scale">'
+      + [1,2,3,4,5].map(n=>'<div class="num '+(v===n?'sel':'')+'" data-val="'+n+'">'+n+'</div>').join('')
+      + '</div><div class="scale-caps"><span>'+q.minLabel+'</span><span>'+q.maxLabel+'</span></div>';
+  }
+  return qWrap(idx,total,'<div class="q-label">'+q.label+'</div>'+control);
+}
+function attachQuestionEvents(container){
+  container.querySelectorAll('select[data-q]').forEach(el=>{
+    el.addEventListener('change', ()=>{ state.answers[el.dataset.q]=el.value; renderStep(); });
+  });
+  container.querySelectorAll('.num-input[data-q]').forEach(el=>{
+    el.addEventListener('input', ()=>{ state.answers[el.dataset.q]=el.value; });
+  });
+  container.querySelectorAll('.pillgroup[data-kind="radio"]').forEach(group=>{
+    group.querySelectorAll('.pill').forEach(btn=>{
+      btn.addEventListener('click', ()=>{ state.answers[group.dataset.q]=btn.dataset.val; renderStep(); });
+    });
+  });
+  container.querySelectorAll('.pillgroup[data-kind="checkbox"]').forEach(group=>{
+    group.querySelectorAll('.pill').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id=group.dataset.q;
+        let arr = state.answers[id] || [];
+        if(arr.includes(btn.dataset.val)) arr = arr.filter(v=>v!==btn.dataset.val);
+        else arr = [...arr, btn.dataset.val];
+        state.answers[id]=arr;
+        renderStep();
+      });
+    });
+  });
+  container.querySelectorAll('.scale[data-kind="scale"]').forEach(group=>{
+    group.querySelectorAll('.num').forEach(btn=>{
+      btn.addEventListener('click', ()=>{ state.answers[group.dataset.q]=parseInt(btn.dataset.val,10); renderStep(); });
+    });
+  });
+}
+function sectionComplete(section){
+  return section.questions.every(q=>{
+    if(q.conditional && state.answers[q.conditional.q] !== q.conditional.eq) return true;
+    const v = state.answers[q.id];
+    if(q.type==='checkbox') return Array.isArray(v) && v.length>0;
+    return v !== undefined && v !== '';
+  });
+}
+
+/* ============ STEP RENDERING ============ */
+function renderStep(){
+  const container = document.getElementById('stepContainer');
+  const controls = document.getElementById('controls');
+  const introControls = document.getElementById('introControls');
+  introControls.innerHTML='';
+  updateRail();
+
+  if(state.step===0){
+    document.getElementById('stepContainer').style.display='none';
+    controls.style.display='none';
+    introControls.innerHTML =
+      '<div class="name-field"><label>Your name (for your result page)</label>'
+      + '<input type="text" id="nameInput" placeholder="e.g. Minh Anh" value="'+(state.name||'')+'"></div>'
+      + '<button class="btn btn-primary" id="beginBtn">Begin Assessment →</button>'
+      + '<div class="hint" style="margin-top:10px;">⏱️ Takes about 5–7 minutes · 4 short sections · your answers stay private, only the site owner can see them</div>';
+    document.getElementById('nameInput').addEventListener('input', e=>{ state.name = e.target.value; });
+    document.getElementById('beginBtn').onclick = ()=>{ state.step=1; renderStep(); window.scrollTo({top:220,behavior:'smooth'}); };
+    return;
+  }
+  container.style.display='block';
+  controls.style.display='flex';
+  container.className = state.step===4 ? 'card accent-stroop' : 'card';
+
+  if(state.step>=1 && state.step<=3){
+    const section = SECTIONS[state.step-1];
+    container.className = 'card accent-'+section.key;
+    container.innerHTML =
+      (section.image ? '<div class="sec-banner-wrap"><img class="sec-banner" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+section.image+'" alt="'+(section.imageAlt||'')+'"><span class="img-credit">'+(section.imageCredit||'Wikimedia Commons')+'</span></div>' : '')
+      + '<div class="sec-head"><div><div class="sec-num">'+section.icon+' SECTION '+String(state.step).padStart(2,'0')+' / 04 · '+section.label+'</div>'
+      + '<div class="sec-title">'+section.title+'</div></div></div>'
+      + section.questions.map((q,i)=>{
+          let out = renderQuestion(q,i+1,section.questions.length);
+          const fact = (section.facts||[]).find(f=>f.afterId===q.id);
+          if(fact && (!q.conditional || state.answers[q.conditional.q]===q.conditional.eq)) out += factCardHTML(fact.text);
+          return out;
+        }).join('');
+    attachQuestionEvents(container);
+    renderControls();
+  } else if(state.step===4){
+    renderStroopStep(container);
+    renderControls();
+  } else if(state.step===5){
+    renderReportStep(container);
+    controls.innerHTML = '<button class="btn btn-ghost" id="backBtn">← Back</button><span class="hint">END OF ASSESSMENT</span>';
+    document.getElementById('backBtn').onclick=()=>{ state.step=4; renderStep(); };
+  }
+}
+function renderControls(){
+  const controls = document.getElementById('controls');
+  const isSection = state.step>=1 && state.step<=3;
+  let nextEnabled = true;
+  if(isSection) nextEnabled = sectionComplete(SECTIONS[state.step-1]);
+  if(state.step===4) nextEnabled = state.stroop.phase==='done';
+
+  controls.innerHTML =
+    '<button class="btn btn-ghost" id="backBtn">← Back</button>'
+    + '<div style="display:flex;align-items:center;gap:12px;">'
+    + (isSection && !nextEnabled ? '<span class="hint">Answer all fields to continue</span>':'')
+    + (state.step===4 && !nextEnabled ? '<span class="hint">Complete the trial to continue</span>':'')
+    + '<button class="btn btn-primary" id="nextBtn" '+(nextEnabled?'':'disabled')+'>'+(state.step===4?'View Report →':'Continue →')+'</button></div>';
+  document.getElementById('backBtn').onclick=()=>{ if(state.step>1){ state.step--; renderStep(); } else { state.step=0; renderStep(); } };
+  document.getElementById('nextBtn').onclick=()=>{ if(!nextEnabled) return; state.step++; renderStep(); window.scrollTo({top:220,behavior:'smooth'}); };
+}
+
+/* ============ SOUND ============ */
+let audioCtx = null;
+function beep(freq, dur, type){
+  if(!state.soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur/1000);
+    o.start(); o.stop(audioCtx.currentTime+dur/1000);
+  }catch(e){}
+}
+
+/* ============ STROOP MODULE ============ */
+function generateTrials(n){
+  const trials=[];
+  for(let i=0;i<n;i++){
+    const word = STROOP_COLORS[Math.floor(Math.random()*4)];
+    let ink;
+    if(Math.random() < 0.3){ ink = word; }
+    else { const others = STROOP_COLORS.filter(c=>c.name!==word.name); ink = others[Math.floor(Math.random()*others.length)]; }
+    trials.push({ word: word.name, ink: ink.name, hex: ink.hex, congruent: word.name===ink.name });
+  }
+  return trials;
+}
+function dotsHTML(n, prefix){
+  let h='<div class="dotrow">';
+  for(let i=0;i<n;i++) h += '<span class="dot" id="'+prefix+'-'+i+'"></span>';
+  return h+'</div>';
+}
+function stageSkeleton(isPractice, n){
+  return (isPractice? '<div class="practice-tag">Practice round — not scored</div>':'')
+  + '<div class="sec-head"><div><div class="sec-num">🌀 SECTION 04 / 04 · STROOP</div>'
+  + '<div class="sec-title">'+(isPractice?'Practice — 3 warm-up trials':'Reaction &amp; Interference Test')+'</div></div></div>'
+  + '<div class="stroop-stage" id="stroopStage">'
+    + '<div class="stroop-meta"><span>TRIAL <span id="trialNum">1</span> / '+n+'</span>'
+    + '<button class="sound-btn" id="soundBtn" aria-label="Toggle sound">'+(state.soundOn?'🔊':'🔇')+'</button></div>'
+    + (isPractice? '' : '<div class="statchip-row"><span class="statchip">STREAK <b id="streakVal">0</b></span><span class="statchip">BEST <b id="bestVal">—</b></span></div>')
+    + dotsHTML(n, isPractice?'pdot':'dot')
+    + '<div class="stroop-word" id="stroopWord">+</div>'
+    + '<div class="stroop-choices" id="stroopChoices"></div>'
+  + '</div>';
+}
+function renderStroopStep(container){
+  const st = state.stroop;
+  if(st.phase==='intro'){
+    container.innerHTML =
+      '<div class="sec-banner-wrap"><img class="sec-banner" src="https://commons.wikimedia.org/wiki/Special:FilePath/RGB_color_wheel.png" alt="RGB color wheel" style="object-fit:contain;background:#0F1615;"><span class="img-credit">Wikimedia Commons</span></div>'
+      + '<div class="sec-head"><div><div class="sec-num">🌀 SECTION 04 / 04 · STROOP</div>'
+      + '<div class="sec-title">Reaction &amp; Interference Test</div></div></div>'
+      + factCardHTML("The Stroop Effect was first documented by psychologist John Ridley Stroop in 1935. Reading is so automatic that suppressing it — naming the ink color instead of the word — takes real, measurable effort from the prefrontal cortex, which is exactly what this trial is timing.")
+      + '<div class="stroop-intro"><p>A word will flash on screen, printed in an ink color. Click the <strong>color of the ink</strong> — not the word. A "+" flashes between trials, then 3 practice trials with feedback, then 20 real ones, timed.</p>'
+      + '<ul><li>Word and ink match sometimes ("congruent") and conflict sometimes ("incongruent") — e.g. the word <strong style="color:#5B9BD9">RED</strong> printed in blue ink.</li>'
+      + '<li>Answer fast and accurately. Build a streak — it resets on a miss.</li></ul></div>'
+      + '<div style="margin-top:16px;"><button class="btn btn-primary" id="startPractice">Start Warm-Up →</button></div>';
+    document.getElementById('startPractice').onclick=()=>{
+      beep(440,80,'sine');
+      st.practiceTrials = generateTrials(3); st.practiceIdx=0; st.phase='practice';
+      renderStep();
+      showFixationThen(showPracticeTrial);
+    };
+    return;
+  }
+  if(st.phase==='practice'){
+    container.innerHTML = stageSkeleton(true, 3);
+    document.getElementById('soundBtn').onclick = toggleSound;
+    return;
+  }
+  if(st.phase==='ready'){
+    container.innerHTML =
+      '<div class="sec-head"><div><div class="sec-num">🌀 SECTION 04 / 04 · STROOP</div>'
+      + '<div class="sec-title">Warm-up complete</div></div></div>'
+      + '<p style="font-size:13.5px;color:var(--ink-soft);line-height:1.55;margin:0;">Nice — you\'ve got the mechanic. The real 20-trial run is timed from the moment each word appears. Take a breath, then go.</p>'
+      + '<div style="margin-top:14px;"><button class="btn btn-primary" id="startReal">Start the Real Reps →</button></div>';
+    document.getElementById('startReal').onclick=()=>{
+      st.trials = generateTrials(20); st.idx=0; st.responses=[]; st.streak=0; st.bestRT=null; st.phase='running';
+      renderStep();
+      runCountdown(()=> showFixationThen(showTrial));
+    };
+    return;
+  }
+  if(st.phase==='running'){
+    container.innerHTML = stageSkeleton(false, 20);
+    document.getElementById('soundBtn').onclick = toggleSound;
+    return;
+  }
+  if(st.phase==='done'){
+    const r = st.results;
+    const tier = TIERS.find(t=>r.eci>=t.min);
+    container.innerHTML =
+      '<div class="sec-head"><div><div class="sec-num">🌀 SECTION 04 / 04 · STROOP</div>'
+      + '<div class="sec-title">Full-Time — Trial Complete</div></div></div>'
+      + '<div class="tierblock"><div class="tier-icon">'+tier.icon+'</div><div>'
+      + '<div class="tier-name">'+tier.name+'</div>'
+      + '<div class="tier-eci">Executive Control Index: '+r.eci+' / 100 — '+tier.note+'</div></div></div>'
+      + '<div class="readouts">'
+        + '<div class="readout"><div class="val">'+r.accuracy.toFixed(0)+'%</div><div class="lbl">Accuracy</div></div>'
+        + '<div class="readout"><div class="val">'+r.avgRT.toFixed(0)+'ms</div><div class="lbl">Avg reaction</div></div>'
+        + '<div class="readout"><div class="val">'+(r.interference>=0?'+':'')+r.interference.toFixed(0)+'ms</div><div class="lbl">Interference</div></div>'
+        + '<div class="readout"><div class="val">'+r.correctCount+'/'+r.total+'</div><div class="lbl">Correct</div></div>'
+      + '</div>'
+      + '<div class="subhead">Congruent vs. incongruent speed</div>'
+      + '<div class="bar-compare">'
+        + '<div class="bar-row"><div class="name">Congruent</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100, r.avgCongruent/6)+'%"></div></div><div class="msval">'+r.avgCongruent.toFixed(0)+'ms</div></div>'
+        + '<div class="bar-row"><div class="name">Incongruent</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100, r.avgIncongruent/6)+'%;background:var(--amber)"></div></div><div class="msval">'+r.avgIncongruent.toFixed(0)+'ms</div></div>'
+      + '</div>'
+      + '<div class="subhead">Reaction time, trial by trial</div>'
+      + '<div class="chartwrap">'+buildChartSVG(r)+'<div class="chart-legend"><span><i style="background:#0F6E6A"></i>Congruent</span><span><i style="background:#C98A1F"></i>Incongruent</span><span><i style="background:#C1435A"></i>Missed</span></div></div>'
+      + '<div class="subhead">Fatigue check — first half vs. second half</div>'
+      + '<div class="bar-compare">'
+        + '<div class="bar-row"><div class="name">Trials 1–10</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100, r.firstHalfRT/6)+'%"></div></div><div class="msval">'+r.firstHalfRT.toFixed(0)+'ms</div></div>'
+        + '<div class="bar-row"><div class="name">Trials 11–20</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100, r.secondHalfRT/6)+'%;background:#8E63CE"></div></div><div class="msval">'+r.secondHalfRT.toFixed(0)+'ms</div></div>'
+      + '</div>'
+      + '<div class="banner">'+r.interpretation+'</div>'
+      + '<div style="margin-top:18px;"><div class="sec-num" style="margin-bottom:8px;">OPTIONAL · UPLOAD SCREENSHOT OF RESULT</div>'
+      + '<div class="upload-box"><input type="file" id="shotInput" accept="image/*"><div id="shotPreviewWrap"></div></div></div>';
+    if(state.screenshotDataUrl){
+      document.getElementById('shotPreviewWrap').innerHTML = '<img class="upload-preview" src="'+state.screenshotDataUrl+'">';
+    }
+    document.getElementById('shotInput').addEventListener('change', (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        state.screenshotDataUrl = reader.result;
+        document.getElementById('shotPreviewWrap').innerHTML = '<img class="upload-preview" src="'+state.screenshotDataUrl+'">';
+      };
+      reader.readAsDataURL(file);
+    });
+    if(tier.min>=70) triggerConfetti();
+    return;
+  }
+}
+function triggerConfetti(){
+  const colors=['#0F6E6A','#E3AF56','#5CB585','#5B9BD9','#E4536B'];
+  for(let i=0;i<26;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.left=(Math.random()*100)+'vw';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration=(1.6+Math.random()*1.2)+'s';
+    p.style.transform='rotate('+Math.floor(Math.random()*360)+'deg)';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 3000);
+  }
+}
+function toggleSound(){
+  state.soundOn = !state.soundOn;
+  const btn = document.getElementById('soundBtn');
+  if(btn) btn.textContent = state.soundOn ? '🔊' : '🔇';
+}
+function runCountdown(cb){
+  const wordEl=document.getElementById('stroopWord');
+  const choicesEl=document.getElementById('stroopChoices');
+  if(choicesEl) choicesEl.innerHTML='';
+  const seq=['3','2','1','GO!'];
+  let i=0;
+  function step(){
+    if(!wordEl) { cb(); return; }
+    wordEl.style.color = i<3 ? '#7FD6CC' : '#5CB585';
+    wordEl.textContent = seq[i];
+    beep(i<3?520:760, 90, 'sine');
+    i++;
+    if(i<seq.length) setTimeout(step, 440);
+    else setTimeout(cb, 380);
+  }
+  step();
+}
+function showFixationThen(cb){
+  const wordEl=document.getElementById('stroopWord');
+  const choicesEl=document.getElementById('stroopChoices');
+  if(wordEl){ wordEl.textContent='+'; wordEl.style.color='#4C5957'; wordEl.style.fontSize=''; }
+  if(choicesEl) choicesEl.innerHTML='';
+  setTimeout(cb, 400);
+}
+function flashStage(good){
+  const stage = document.getElementById('stroopStage');
+  if(!stage) return;
+  stage.classList.add(good?'flash-good':'flash-bad');
+  setTimeout(()=> stage.classList.remove(good?'flash-good':'flash-bad'), 220);
+}
+
+/* ---- practice trials ---- */
+function showPracticeTrial(){
+  const st = state.stroop;
+  if(st.practiceIdx >= st.practiceTrials.length){ st.phase='ready'; renderStep(); return; }
+  const trial = st.practiceTrials[st.practiceIdx];
+  const trialNumEl = document.getElementById('trialNum');
+  if(trialNumEl) trialNumEl.textContent = st.practiceIdx+1;
+  const wordEl = document.getElementById('stroopWord');
+  wordEl.textContent = trial.word; wordEl.style.color = trial.hex;
+  const shuffled = [...STROOP_COLORS].sort(()=>Math.random()-0.5);
+  const choicesEl = document.getElementById('stroopChoices');
+  choicesEl.innerHTML = shuffled.map(c=>'<button class="stroop-btn" data-name="'+c.name+'">'+c.name+'</button>').join('');
+  choicesEl.querySelectorAll('.stroop-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> handlePracticeResponse(btn.dataset.name, trial));
+  });
+}
+function handlePracticeResponse(selectedName, trial){
+  const st = state.stroop;
+  const correct = selectedName===trial.ink;
+  flashStage(correct);
+  beep(correct?720:180, correct?90:160, correct?'sine':'sawtooth');
+  const dot = document.getElementById('pdot-'+st.practiceIdx);
+  if(dot) dot.className = 'dot ' + (correct?'correct':'wrong');
+  const wordEl = document.getElementById('stroopWord');
+  const choicesEl = document.getElementById('stroopChoices');
+  wordEl.style.fontSize='26px';
+  wordEl.textContent = correct ? 'Correct!' : ('Ink was '+trial.ink);
+  wordEl.style.color = correct ? '#5CB585' : '#E4536B';
+  choicesEl.innerHTML='';
+  st.practiceIdx++;
+  setTimeout(()=>{ showFixationThen(showPracticeTrial); }, 700);
+}
+
+/* ---- real trials ---- */
+function showTrial(){
+  const st = state.stroop;
+  if(st.idx >= st.trials.length){ finishStroop(); return; }
+  const trial = st.trials[st.idx];
+  document.getElementById('trialNum').textContent = st.idx+1;
+  const wordEl = document.getElementById('stroopWord');
+  wordEl.style.fontSize='';
+  wordEl.textContent = trial.word;
+  wordEl.style.color = trial.hex;
+  const shuffled = [...STROOP_COLORS].sort(()=>Math.random()-0.5);
+  const choicesEl = document.getElementById('stroopChoices');
+  choicesEl.innerHTML = shuffled.map(c=>'<button class="stroop-btn" data-name="'+c.name+'">'+c.name+'</button>').join('');
+  choicesEl.querySelectorAll('.stroop-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> recordResponse(btn.dataset.name));
+  });
+  st.startTime = performance.now();
+}
+function recordResponse(selectedName){
+  const st = state.stroop;
+  const trial = st.trials[st.idx];
+  const rt = performance.now() - st.startTime;
+  const correct = selectedName===trial.ink;
+  st.responses.push({ ...trial, selectedName, correct, rt });
+
+  flashStage(correct);
+  beep(correct?720:180, correct?90:160, correct?'sine':'sawtooth');
+  if(!correct){
+    const wordEl=document.getElementById('stroopWord');
+    if(wordEl){ wordEl.classList.add('shake'); setTimeout(()=>wordEl.classList.remove('shake'),350); }
+  }
+  const dot = document.getElementById('dot-'+st.idx);
+  if(dot) dot.className = 'dot ' + (correct?'correct':'wrong');
+
+  if(correct){ st.streak++; if(st.bestRT===null || rt<st.bestRT) st.bestRT=rt; }
+  else { st.streak=0; }
+  const streakEl=document.getElementById('streakVal'); if(streakEl) streakEl.textContent=st.streak;
+  const bestEl=document.getElementById('bestVal'); if(bestEl) bestEl.textContent = st.bestRT? Math.round(st.bestRT)+'ms' : '—';
+
+  st.idx++;
+  setTimeout(()=>{ showFixationThen(showTrial); }, 100);
+}
+
+function buildChartSVG(r){
+  const w=640, h=140, pad=10;
+  const maxRT = Math.max(...r.perTrial.map(t=>t.rt||0), 1200);
+  const stepX = (w-2*pad)/(r.perTrial.length-1||1);
+  let points='';
+  let dots='';
+  r.perTrial.forEach((t,i)=>{
+    const x = pad + i*stepX;
+    const y = t.rt ? (h-pad) - ((t.rt/maxRT)*(h-2*pad)) : (h-pad);
+    points += x.toFixed(1)+','+y.toFixed(1)+' ';
+    const color = !t.correct ? '#C1435A' : (t.congruent ? '#0F6E6A' : '#C98A1F');
+    dots += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="'+color+'"></circle>';
+  });
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="140">'
+    + '<polyline points="'+points+'" fill="none" stroke="#D8E0DD" stroke-width="1.5"/>'
+    + dots + '</svg>';
+}
+
+function finishStroop(){
+  const st = state.stroop;
+  const total = st.responses.length;
+  const correct = st.responses.filter(r=>r.correct);
+  const congruentCorrect = correct.filter(r=>r.congruent);
+  const incongruentCorrect = correct.filter(r=>!r.congruent);
+  const avg = arr => arr.length ? arr.reduce((a,b)=>a+b.rt,0)/arr.length : 0;
+
+  const avgRT = avg(correct);
+  const avgCongruent = avg(congruentCorrect);
+  const avgIncongruent = avg(incongruentCorrect);
+  const interference = (avgCongruent && avgIncongruent) ? (avgIncongruent - avgCongruent) : 0;
+  const accuracy = total ? (correct.length/total*100) : 0;
+
+  const firstHalf = st.responses.slice(0,10).filter(r=>r.correct);
+  const secondHalf = st.responses.slice(10,20).filter(r=>r.correct);
+  const firstHalfRT = avg(firstHalf);
+  const secondHalfRT = avg(secondHalf);
+
+  const rtScore = Math.max(0, Math.min(100, 100 - ((avgRT-450)/10)));
+  const infScore = Math.max(0, Math.min(100, 100 - (interference/4)));
+  const eci = Math.round(0.4*accuracy + 0.3*rtScore + 0.3*infScore);
+
+  let interpretation;
+  if(interference < 100 && accuracy>=85){
+    interpretation = "Low interference cost with strong accuracy — this pattern usually points to solid inhibitory control: you're able to suppress the automatic 'read the word' response and act on the relevant signal instead.";
+  } else if(interference < 220){
+    interpretation = "A moderate interference cost — a fairly typical result. Incongruent trials pulled reaction time up somewhat, which is normal; the prefrontal cortex has to work harder to override the automatic reading response on those trials.";
+  } else {
+    interpretation = "A larger interference cost on incongruent trials. This can reflect fatigue, low sleep, high stress, or simply less practice with the task — all of which tax prefrontal resources. Worth re-testing well-rested to compare.";
+  }
+  if(accuracy < 75) interpretation += " Accuracy was also on the lower side this round — that's often the first thing to slip under distraction or tiredness.";
+  if(secondHalfRT - firstHalfRT > 120) interpretation += " Reaction time also crept up in the second half of the run, a small sign of fatigue setting in over the 20 trials.";
+
+  interpretation += ' ' + buildTailoredNote(eci, interference, accuracy);
+
+  st.results = {
+    total, correctCount: correct.length, accuracy, avgRT, avgCongruent, avgIncongruent, interference,
+    firstHalfRT, secondHalfRT, eci, interpretation, perTrial: st.responses,
+  };
+  st.phase='done';
+  renderStep();
+}
+
+function buildTailoredNote(eci, interference, accuracy){
+  const a = state.answers;
+  const clauses = [];
+  const sleep = parseFloat(a.sleep);
+  if(!isNaN(sleep) && sleep < 6.5) clauses.push("your reported sleep ("+sleep+" hrs) is on the low side, which is one of the strongest everyday drivers of a higher interference cost");
+  if(a.stress === 4 || a.stress === 5) clauses.push("you rated your stress fairly high, and chronic stress is known to tax the same prefrontal circuits this test is probing");
+  if(a.screen==='5–8 hours' || a.screen==='8+ hours') clauses.push("heavy daily screen time can mean less recovery time for sustained attention");
+
+  const dIds=['d1','d2','d3','d4','d5','d6','d7','d8','d9'];
+  const vals = dIds.map(id=> a[id]).filter(v=>v!==undefined);
+  let disciplineNote='';
+  if(vals.length===9){
+    const adj = [a.d1,a.d2,a.d3,a.d4,a.d5, 6-a.d6, 6-a.d7, a.d8, a.d9];
+    const disciplineIndex = ((adj.reduce((x,y)=>x+y,0)/9)-1)/4*100;
+    if(Math.abs(disciplineIndex-eci) <= 15){
+      disciplineNote = "Your self-rated discipline lines up closely with what today's trial measured — a good sign the survey and the game are picking up the same thing.";
+    } else if(disciplineIndex > eci){
+      disciplineNote = "You rate yourself more disciplined on paper than today's trial showed — could just be an off day, worth a retest when you're rested.";
+    } else {
+      disciplineNote = "You may be more in control than you give yourself credit for — today's trial actually measured better than your self-rating suggested.";
+    }
+  }
+  let out = clauses.length ? ("Looking at your baseline answers: " + clauses.join('; ') + ".") : "";
+  if(disciplineNote) out += (out?' ':'') + disciplineNote;
+  return out;
+}
+
+/* ============ REPORT ============ */
+function displayVal(v){ return Array.isArray(v) ? v.join(', ') : v; }
+
+function renderReportStep(container){
+  const r = state.stroop.results;
+  let html = '<div class="sec-head"><div><div class="sec-num">FULL REPORT'+(state.name?' · '+state.name:'')+'</div><div class="sec-title">Case Summary</div></div></div>';
+  SECTIONS.slice(0,3).forEach((sec,i)=>{
+    html += '<div class="rep-block"><h3>'+sec.icon+' '+String(i+1).padStart(2,'0')+' · '+sec.title+'</h3>';
+    sec.questions.forEach(q=>{
+      if(q.conditional && state.answers[q.conditional.q] !== q.conditional.eq) return;
+      const v = state.answers[q.id];
+      if(v===undefined || v==='') return;
+      html += '<div class="rep-line"><span class="k">'+q.label+'</span><span class="v">'+displayVal(v)+'</span></div>';
+    });
+    html += '</div>';
+  });
+  if(r){
+    const tier = TIERS.find(t=>r.eci>=t.min);
+    html += '<div class="rep-block"><h3>🌀 04 · Stroop Trial</h3>'
+      + '<div class="rep-line"><span class="k">Tier</span><span class="v">'+tier.icon+' '+tier.name+' ('+r.eci+'/100)</span></div>'
+      + '<div class="rep-line"><span class="k">Accuracy</span><span class="v">'+r.accuracy.toFixed(0)+'%</span></div>'
+      + '<div class="rep-line"><span class="k">Average reaction time</span><span class="v">'+r.avgRT.toFixed(0)+'ms</span></div>'
+      + '<div class="rep-line"><span class="k">Interference cost</span><span class="v">'+(r.interference>=0?'+':'')+r.interference.toFixed(0)+'ms</span></div>'
+      + '<div class="rep-line"><span class="k">Correct trials</span><span class="v">'+r.correctCount+'/'+r.total+'</span></div></div>';
+  }
+  if(state.screenshotDataUrl){
+    html += '<div class="rep-block"><h3>Attached Screenshot</h3><img class="upload-preview" src="'+state.screenshotDataUrl+'"></div>';
+  }
+  html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">'
+    + '<button class="btn btn-ghost" id="downloadJson">Download My Result (.json)</button>'
+    + '<button class="btn btn-ghost" id="printReport">Print / Save as PDF</button></div>'
+    + '<div class="save-note" id="syncNote">Syncing your result…</div>';
+
+  container.innerHTML = html;
+  autoSync();
+
+  document.getElementById('downloadJson').onclick = ()=>{
+    const r2 = state.stroop.results;
+    const tier2 = r2 ? TIERS.find(t=>r2.eci>=t.min) : null;
+    const payload = {
+      caseId: document.getElementById('caseId').textContent, name: state.name || 'Anonymous',
+      date: new Date().toISOString(), answers: state.answers, stroop: state.stroop.results,
+      eci: r2? r2.eci : null, tierName: tier2? tier2.name : null, tierIcon: tier2? tier2.icon : null,
+      screenshot: state.screenshotDataUrl,
+    };
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'stroop-case-file-'+document.getElementById('caseId').textContent+'.json';
+    a.click(); URL.revokeObjectURL(url);
+  };
+  document.getElementById('printReport').onclick = ()=> window.print();
+}
+
+/* ============ AUTO-SYNC (Firebase — public write, private read) ============ */
+async function autoSync(){
+  const note = document.getElementById('syncNote');
+  if(!db){
+    if(note) note.textContent = "This site isn't connected to a results database yet — download your result (.json) and send it to whoever set this up.";
+    return;
+  }
+  try{
+    const r = state.stroop.results;
+    const tier = r ? TIERS.find(t=>r.eci>=t.min) : null;
+    const record = {
+      name: state.name || 'Anonymous', caseCode: document.getElementById('caseId').textContent,
+      date: new Date().toISOString(), answers: state.answers, stroop: r,
+      eci: r ? r.eci : null, tierName: tier ? tier.name : null, tierIcon: tier ? tier.icon : null,
+      screenshot: state.screenshotDataUrl,
+    };
+    if(state.savedDocId){
+      await setDoc(doc(db,'responses',state.savedDocId), record, {merge:true});
+    } else {
+      const ref = await addDoc(collection(db,'responses'), record);
+      state.savedDocId = ref.id;
+    }
+    if(note) note.textContent = '✓ Synced automatically — no screenshot needed, your result is saved.';
+  }catch(e){
+    if(note) note.textContent = "Couldn't auto-sync just now — download your result (.json) as a backup.";
+  }
+}
+
+renderStep();
+</script>
+</body>
+</html>
