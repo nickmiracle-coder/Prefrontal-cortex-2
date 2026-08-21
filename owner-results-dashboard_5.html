@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Results Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2F5F4; --panel:#FFFFFF; --ink:#141B1A; --ink-soft:#5B6664; --line:#D8E0DD;
+    --teal:#0F6E6A; --teal-deep:#0A4F4C; --teal-wash:#E3EEEC; --amber:#C98A1F; --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;background-image:linear-gradient(var(--line) 1px, transparent 1px);background-size:100% 30px;background-position:0 70px;}
+  .wrap{max-width:840px;margin:0 auto;padding:0 20px 60px;}
+  .casebar{background:#3A1E22;color:#F3D9DC;padding:9px 20px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-align:center;}
+  header.hero{padding:36px 20px 18px;max-width:840px;margin:0 auto;}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-deep);background:var(--teal-wash);border:1px solid #BFE0DB;padding:5px 10px;border-radius:100px;margin-bottom:14px;}
+  h1.title{font-size:32px;line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-0.02em;}
+  h1.title em{font-style:normal;color:var(--teal);}
+  .lede{font-size:14.5px;line-height:1.5;color:var(--ink-soft);max-width:62ch;margin:0;}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:840px;margin:16px auto 14px;padding:0 20px;}
+  .btn{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:none;cursor:pointer;padding:11px 16px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;}
+  .btn-primary{background:var(--ink);color:#EAF2F0;}
+  .btn-primary:hover{background:var(--teal-deep);}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--ink);}
+  input[type=file]{display:none;}
+  .stat-pill{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);background:#FBFCFC;border:1px solid var(--line);padding:6px 11px;border-radius:100px;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;box-shadow:0 1px 0 rgba(20,27,26,.02);}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px;}
+  .sec-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--teal);letter-spacing:.1em;font-weight:600;}
+  .sec-title{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;margin:2px 0 0;}
+
+  .setup-note{background:#FBF1DF;border:1px solid #EBD6A6;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.55;color:var(--ink);margin-bottom:18px;}
+
+  .avg-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;}
+  @media(min-width:560px){.avg-strip{grid-template-columns:repeat(4,1fr);}}
+  .avg-box{background:var(--teal-wash);border:1px solid #BFE0DB;border-radius:10px;padding:13px;}
+  .avg-box .val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--teal-deep);}
+  .avg-box .lbl{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin-top:2px;}
+
+  .archive-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  @media(min-width:560px){.archive-grid{grid-template-columns:1fr 1fr;}}
+  .arch-card{border:1px solid var(--line);background:#FBFCFC;border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .12s ease,transform .1s ease;}
+  .arch-card:hover{border-color:var(--teal);transform:translateY(-1px);}
+  .arch-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;}
+  .arch-meta{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft);margin-top:3px;}
+  .arch-stats{display:flex;gap:9px;margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--teal-deep);flex-wrap:wrap;}
+  .src-tag{font-size:9px;background:#EDE3F5;color:#5B3D8A;border-radius:100px;padding:2px 7px;margin-left:5px;text-transform:uppercase;}
+
+  .empty-state{text-align:center;padding:40px 20px;color:var(--ink-soft);}
+  .empty-state .big{font-size:34px;margin-bottom:10px;}
+
+  .tierblock{display:flex;align-items:center;gap:14px;background:var(--teal-wash);border:1px solid #BFE0DB;border-radius:12px;padding:13px 16px;margin-bottom:16px;}
+  .tier-icon{font-size:32px;line-height:1;}
+  .tier-name{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:800;color:var(--teal-deep);}
+  .tier-eci{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);margin-top:1px;}
+  .readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0;}
+  @media(min-width:520px){.readouts{grid-template-columns:repeat(4,1fr);}}
+  .readout{background:#FBFCFC;border:1px solid var(--line);border-radius:10px;padding:12px;}
+  .readout .val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--teal-deep);}
+  .readout .lbl{font-size:10.5px;color:var(--ink-soft);letter-spacing:.03em;margin-top:2px;text-transform:uppercase;}
+  .bar-compare{margin:12px 0;}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+  .bar-row .name{width:104px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);}
+  .bar-track{flex:1;height:12px;background:var(--line);border-radius:7px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--teal);border-radius:7px;}
+  .bar-row .msval{width:56px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .chartwrap{background:#FBFCFC;border:1px solid var(--line);border-radius:10px;padding:12px;}
+  .chart-legend{display:flex;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft);margin-top:6px;}
+  .chart-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .chart-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .banner{border-radius:10px;padding:13px 15px;font-size:13.5px;line-height:1.5;margin-top:4px;border:1px solid var(--line);background:#FBFCFC;}
+  .subhead{font-family:'Space Grotesk',sans-serif;font-size:14.5px;font-weight:700;margin:18px 0 8px;color:var(--teal-deep);}
+  .rep-block{margin-bottom:18px;}
+  .rep-block h3{font-family:'Space Grotesk',sans-serif;font-size:14.5px;margin:0 0 7px;color:var(--teal-deep);}
+  .rep-line{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dotted var(--line);font-size:13px;}
+  .rep-line .k{color:var(--ink-soft);}
+  .rep-line .v{font-weight:600;text-align:right;}
+  .upload-preview{margin-top:10px;max-width:260px;border-radius:8px;border:1px solid var(--line);}
+  footer.foot{max-width:840px;margin:30px auto 0;padding:0 20px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);text-align:center;}
+  @media print{ .casebar,.toolbar{display:none!important;} body{background:#fff;} }
+  @media(max-width:520px){ h1.title{font-size:24px;} .card{padding:18px 15px;} }
+</style>
+</head>
+<body>
+<div class="casebar">📊 Results Dashboard — keep this file for yourself, no need to share it with people taking the assessment.</div>
+<header class="hero">
+  <div class="eyebrow">Cognitive Performance Lab</div>
+  <h1 class="title">Results <em>Dashboard.</em></h1>
+  <p class="lede">Every completed assessment lands here automatically — no screenshots, nobody has to send you anything. Just open this file whenever you want the full picture.</p>
+</header>
+<div class="wrap"><div class="card" id="mainCard"></div></div>
+<footer class="foot">Responses are write-only from the public survey — only a signed-in owner can read them. Not a medical or diagnostic instrument.</footer>
+
+<script type="module">
+/* ============ FIREBASE ============ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* PASTE THE SAME FIREBASE CONFIG YOU USED IN THE SURVEY FILE */
+const firebaseConfig = {
+  apiKey: "AIzaSyC_nUPu4IIS42wjYKk7Z4s_skaOpl1ds4s",
+  authDomain: "prefrontal-38f7f.firebaseapp.com",
+  projectId: "prefrontal-38f7f",
+  storageBucket: "prefrontal-38f7f.firebasestorage.app",
+  messagingSenderId: "385220789132",
+  appId: "1:385220789132:web:812805b83ce64a679e4ca9"
+};
+const FIREBASE_READY = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+let db=null;
+if(FIREBASE_READY){
+  try{ const app = initializeApp(firebaseConfig); db = getFirestore(app); }catch(e){}
+}
+
+const TIERS = [
+  {min:85, name:'Elite Control', icon:'🧠', note:'top-tier inhibitory control'},
+  {min:70, name:'Strong Control', icon:'🎯', note:'solid, reliable control'},
+  {min:50, name:'Developing Control', icon:'⚙️', note:'workable, room to sharpen'},
+  {min:0,  name:'High Distraction Load', icon:'🌊', note:'attention was pulled around a lot that trial'},
+];
+const QUESTION_LABELS = {
+  job:"What's your current role?", age:'How old are you?', weight:'How much do you weigh?',
+  diet:'How would you describe your overall diet?', sleep:'How many hours do you usually sleep per night?',
+  exercise:'How often do you exercise for at least 30 minutes?', stress:'How would you rate your usual stress level?',
+  screen:'How much recreational screen time do you usually have each day?',
+  fish:'How often do you eat fish?', water:'How much water do you usually drink per day?',
+  fishtype:'What types of fish do you usually eat?', omega3:'Do you currently take an omega-3 supplement?',
+  omega3type:'If yes — what type do you use?', processed:'How often do you eat highly processed or fast foods?',
+  greens:'How often do you eat leafy green vegetables?',
+  d1:'I can stay focused when studying.', d2:'I can resist distractions when I have an important task.',
+  d3:'I usually finish tasks that I start.', d4:'I can resist doing something enjoyable when I know I should be doing something important.',
+  d5:'I can follow a planned daily routine.', d6:'I often procrastinate even when I know I should start a task.',
+  d7:'I find it difficult to control my impulses.', d8:'I can make decisions based on my long-term goals rather than short-term rewards.',
+  d9:'I consider myself disciplined.',
+};
+const SECTION_GROUPS = [
+  {title:'01 · Prefrontal-Cortex Profile', keys:['job','age','weight','diet','sleep','exercise','stress','screen']},
+  {title:'02 · Diet & Omega-3 Intake', keys:['fish','water','fishtype','omega3','omega3type','processed','greens']},
+  {title:'03 · Self-Discipline & Executive Function', keys:['d1','d2','d3','d4','d5','d6','d7','d8','d9']},
+];
+
+const state = { records: [], view: 'grid', selectedId: null };
+function displayVal(v){ return Array.isArray(v) ? v.join(', ') : v; }
+function mainCard(){ return document.getElementById('mainCard'); }
+
+/* ============ STARTUP — no login, just load straight in ============ */
+if(!FIREBASE_READY){
+  mainCard().innerHTML = '<div class="setup-note">⚠️ This dashboard isn\'t connected to Firebase yet. Paste your <code>firebaseConfig</code> near the top of this file\'s script — the same one used in the survey file — then reload.</div>'
+    + '<div class="empty-state"><div class="big">🔌</div>Once connected, all results will load here automatically.</div>';
+} else {
+  renderDashboardShell();
+  refresh();
+}
+
+/* ============ DASHBOARD SHELL ============ */
+function renderDashboardShell(){
+  document.querySelector('.wrap').innerHTML =
+    '<div class="toolbar">'
+    + '<button class="btn btn-primary" id="refreshBtn">↻ Refresh</button>'
+    + '<button class="btn btn-ghost" id="addBtn">+ Add a case file (.json)</button>'
+    + '<input type="file" id="fileInput" accept="application/json,.json" multiple>'
+    + '<span class="stat-pill" id="statusPill">Loading…</span>'
+    + '</div><div class="card" id="mainCard"></div>';
+  document.getElementById('refreshBtn').onclick = refresh;
+  document.getElementById('addBtn').onclick = ()=> document.getElementById('fileInput').click();
+  document.getElementById('fileInput').addEventListener('change', e=>{
+    const files = Array.from(e.target.files || []);
+    let loaded = 0;
+    if(!files.length) return;
+    files.forEach(file=>{
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const rec = JSON.parse(reader.result);
+          if(rec && (rec.answers || rec.stroop)){
+            rec.id = rec.id || rec.caseId || ('manual_'+Date.now()+'_'+Math.random().toString(36).slice(2,7));
+            rec._source = 'manual';
+            mergeRecords([rec]);
+          }
+        }catch(err){}
+        loaded++;
+        if(loaded===files.length){
+          document.getElementById('statusPill').textContent = state.records.length + ' cases loaded';
+          render();
+        }
+      };
+      reader.readAsText(file);
+    });
+    e.target.value='';
+  });
+}
+
+/* ============ DATA ============ */
+async function loadSynced(){
+  if(!db) return [];
+  try{
+    const q = query(collection(db,'responses'), orderBy('date','desc'));
+    const snap = await getDocs(q);
+    const records = [];
+    snap.forEach(docSnap=>{
+      const rec = docSnap.data();
+      rec.id = docSnap.id;
+      rec._source = 'synced';
+      records.push(rec);
+    });
+    return records;
+  }catch(e){ return []; }
+}
+function mergeRecords(newOnes){
+  newOnes.forEach(rec=>{
+    const existing = state.records.find(r=>r.id===rec.id);
+    if(existing) Object.assign(existing, rec);
+    else state.records.push(rec);
+  });
+  state.records.sort((a,b)=> new Date(b.date) - new Date(a.date));
+}
+async function refresh(){
+  const pill = document.getElementById('statusPill');
+  if(pill) pill.textContent = 'Loading…';
+  const synced = await loadSynced();
+  const manual = state.records.filter(r=>r._source==='manual');
+  state.records = manual;
+  mergeRecords(synced);
+  if(pill) pill.textContent = synced.length + ' synced' + (manual.length? ' · '+manual.length+' manual':'');
+  render();
+}
+
+function buildChartSVG(r){
+  const perTrial = (r && r.perTrial) || [];
+  if(!perTrial.length) return '<p style="color:var(--ink-soft);font-size:13px;">No trial-by-trial data in this file.</p>';
+  const w=640, h=140, pad=10;
+  const maxRT = Math.max(...perTrial.map(t=>t.rt||0), 1200);
+  const stepX = (w-2*pad)/(perTrial.length-1||1);
+  let points='', dots='';
+  perTrial.forEach((t,i)=>{
+    const x = pad + i*stepX;
+    const y = t.rt ? (h-pad) - ((t.rt/maxRT)*(h-2*pad)) : (h-pad);
+    points += x.toFixed(1)+','+y.toFixed(1)+' ';
+    const color = !t.correct ? '#C1435A' : (t.congruent ? '#0F6E6A' : '#C98A1F');
+    dots += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="'+color+'"></circle>';
+  });
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="140">'
+    + '<polyline points="'+points+'" fill="none" stroke="#D8E0DD" stroke-width="1.5"/>' + dots + '</svg>';
+}
+
+function render(){ if(state.view==='detail') renderDetail(); else renderGrid(); }
+
+function renderGrid(){
+  const container = mainCard();
+  if(!container) return;
+  if(!state.records.length){
+    container.innerHTML = '<div class="sec-head"><div><div class="sec-num">DASHBOARD</div><div class="sec-title">All Cases</div></div></div>'
+      + '<div class="empty-state"><div class="big">🗂️</div>No results yet. As people complete the public survey, their results will appear here automatically.<br><br>Completed one outside the live site? Use "+ Add a case file" above.</div>';
+    return;
+  }
+  const withStroop = state.records.filter(r=>r.stroop && r.stroop.accuracy!==undefined);
+  const avgEci = withStroop.length ? Math.round(withStroop.reduce((s,r)=>s+(r.eci||0),0)/withStroop.length) : null;
+  const avgAcc = withStroop.length ? (withStroop.reduce((s,r)=>s+r.stroop.accuracy,0)/withStroop.length).toFixed(0) : null;
+  const avgInf = withStroop.length ? Math.round(withStroop.reduce((s,r)=>s+r.stroop.interference,0)/withStroop.length) : null;
+
+  let html = '<div class="sec-head"><div><div class="sec-num">DASHBOARD · '+state.records.length+' CASE'+(state.records.length===1?'':'S')+'</div><div class="sec-title">All Cases</div></div></div>';
+  if(withStroop.length){
+    html += '<div class="avg-strip">'
+      + '<div class="avg-box"><div class="val">'+avgEci+'</div><div class="lbl">Avg. Executive Control Index</div></div>'
+      + '<div class="avg-box"><div class="val">'+avgAcc+'%</div><div class="lbl">Avg. Accuracy</div></div>'
+      + '<div class="avg-box"><div class="val">'+(avgInf>=0?'+':'')+avgInf+'ms</div><div class="lbl">Avg. Interference</div></div>'
+      + '<div class="avg-box"><div class="val">'+withStroop.length+'</div><div class="lbl">Completed Trials</div></div>'
+      + '</div>';
+  }
+  html += '<div class="archive-grid">' + state.records.map(rec=>{
+    const d = new Date(rec.date);
+    const acc = rec.stroop && rec.stroop.accuracy!==undefined ? rec.stroop.accuracy.toFixed(0)+'%' : '—';
+    return '<div class="arch-card" data-id="'+rec.id+'">'
+      + '<div class="arch-name">'+(rec.tierIcon||'')+' '+(rec.name||'Anonymous')+(rec._source==='manual'?'<span class="src-tag">manual</span>':'')+'</div>'
+      + '<div class="arch-meta">'+(rec.caseCode||rec.caseId||'')+' · '+d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'</div>'
+      + '<div class="arch-stats"><span>ECI '+(rec.eci??'—')+'</span><span>ACC '+acc+'</span><span>'+(rec.tierName||'')+'</span></div>'
+      + '</div>';
+  }).join('') + '</div>';
+  container.innerHTML = html;
+  container.querySelectorAll('.arch-card').forEach(card=>{
+    card.addEventListener('click', ()=>{ state.selectedId = card.dataset.id; state.view='detail'; render(); window.scrollTo({top:0,behavior:'smooth'}); });
+  });
+}
+
+function renderDetail(){
+  const container = mainCard();
+  const record = state.records.find(r=>r.id===state.selectedId);
+  if(!record){ state.view='grid'; renderGrid(); return; }
+  const r = record.stroop;
+  const tier = record.eci!==undefined && record.eci!==null ? TIERS.find(t=>record.eci>=t.min) : null;
+
+  let html = '<button class="btn btn-ghost" id="backBtn" style="margin-bottom:16px;">← Back to All Cases</button>'
+    + '<div class="sec-head"><div><div class="sec-num">CASE FILE · '+(record.caseCode||record.caseId||'')+'</div>'
+    + '<div class="sec-title">'+(tier?tier.icon+' ':'')+(record.name||'Anonymous')+'</div></div></div>';
+
+  SECTION_GROUPS.forEach(group=>{
+    const rows = group.keys.filter(k => record.answers && record.answers[k]!==undefined && record.answers[k]!=='');
+    if(!rows.length) return;
+    html += '<div class="rep-block"><h3>'+group.title+'</h3>';
+    rows.forEach(k=>{
+      html += '<div class="rep-line"><span class="k">'+(QUESTION_LABELS[k]||k)+'</span><span class="v">'+displayVal(record.answers[k])+'</span></div>';
+    });
+    html += '</div>';
+  });
+
+  if(r && r.accuracy!==undefined){
+    html += '<div class="rep-block"><h3>04 · Stroop Trial</h3>';
+    if(tier) html += '<div class="tierblock"><div class="tier-icon">'+tier.icon+'</div><div><div class="tier-name">'+tier.name+'</div><div class="tier-eci">Executive Control Index: '+record.eci+' / 100 — '+tier.note+'</div></div></div>';
+    html += '<div class="readouts">'
+      + '<div class="readout"><div class="val">'+r.accuracy.toFixed(0)+'%</div><div class="lbl">Accuracy</div></div>'
+      + '<div class="readout"><div class="val">'+r.avgRT.toFixed(0)+'ms</div><div class="lbl">Avg reaction</div></div>'
+      + '<div class="readout"><div class="val">'+(r.interference>=0?'+':'')+r.interference.toFixed(0)+'ms</div><div class="lbl">Interference</div></div>'
+      + '<div class="readout"><div class="val">'+r.correctCount+'/'+r.total+'</div><div class="lbl">Correct</div></div>'
+      + '</div>';
+    if(r.avgCongruent!==undefined){
+      html += '<div class="subhead">Congruent vs. incongruent speed</div><div class="bar-compare">'
+        + '<div class="bar-row"><div class="name">Congruent</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100, r.avgCongruent/6)+'%"></div></div><div class="msval">'+r.avgCongruent.toFixed(0)+'ms</div></div>'
+        + '<div class="bar-row"><div class="name">Incongruent</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100, r.avgIncongruent/6)+'%;background:var(--amber)"></div></div><div class="msval">'+r.avgIncongruent.toFixed(0)+'ms</div></div></div>';
+    }
+    html += '<div class="subhead">Reaction time, trial by trial</div><div class="chartwrap">'+buildChartSVG(r)
+      + '<div class="chart-legend"><span><i style="background:#0F6E6A"></i>Congruent</span><span><i style="background:#C98A1F"></i>Incongruent</span><span><i style="background:#C1435A"></i>Missed</span></div></div>';
+    if(r.firstHalfRT!==undefined){
+      html += '<div class="subhead">Fatigue check — first half vs. second half</div><div class="bar-compare">'
+        + '<div class="bar-row"><div class="name">Trials 1–10</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100, r.firstHalfRT/6)+'%"></div></div><div class="msval">'+r.firstHalfRT.toFixed(0)+'ms</div></div>'
+        + '<div class="bar-row"><div class="name">Trials 11–20</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100, r.secondHalfRT/6)+'%;background:#8E63CE"></div></div><div class="msval">'+r.secondHalfRT.toFixed(0)+'ms</div></div></div>';
+    }
+    if(r.interpretation) html += '<div class="banner">'+r.interpretation+'</div>';
+    html += '</div>';
+  } else {
+    html += '<div class="banner">This case has survey answers but no completed Stroop trial data.</div>';
+  }
+
+  if(record.screenshot){
+    html += '<div class="rep-block"><h3>Attached Screenshot</h3><img class="upload-preview" src="'+record.screenshot+'"></div>';
+  }
+  html += '<div style="margin-top:16px;"><button class="btn btn-ghost" id="printBtn">Print / Save as PDF</button></div>';
+
+  container.innerHTML = html;
+  document.getElementById('backBtn').onclick = ()=>{ state.view='grid'; render(); };
+  document.getElementById('printBtn').onclick = ()=> window.print();
+}
+</script>
+</body>
+</html>
